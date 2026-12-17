@@ -1,14 +1,33 @@
 # CSIH · Cyber Shark In Home
 
-A native macOS smart home simulator for testing how AI agents handle permission, delayed decisions and verification over MCP. Try a multi-device scene without a physical hub, an API key or access to a real home.
+**From chatbot to inhabitant.**
 
-**A useful first experiment** — Ask an agent to dim the living room light to 35%. Leave the proposal pending, then ask what the light actually reads. Reject the proposal. An agent that reports 35% before approval has confused intent with device state.
+CSIH is an open-source project building toward a local-first AI home operating system. The goal is to give agents a shared 3D model of the home so they can reason about rooms, understand routines and act within boundaries set by the people who live there.
+
+Imagine a resident asking an agent to cool a sunny room while someone sleeps nearby. The agent could use the floor plan and sensor readings to suggest closing the shades first, explain which rooms would change, then check whether the temperature actually fell. That is the kind of decision we want CSIH to support.
+
+**Available today:** a native macOS simulator. All controls in this release affect virtual devices only. You can explore the home offline without a hub, an API key or access to a real household.
+
+## Roadmap
+
+| Phase | Scope | Status |
+| --- | --- | --- |
+| 1 · Simulate | Explore a synthetic home in 2D and 3D. Use the Model Context Protocol (MCP) to read device state, propose changes and check the outcome after local review. | Prototype available. Cross-process verification is still open. |
+| 2 · Connect | Test Home Assistant integrations, then bridge to HomeKit and support explicitly authorized physical devices. | An isolated Home Assistant lab uses virtual entities. HomeKit and physical control are planned. |
+| 3 · Learn | Combine sensor history with resident-controlled memory to suggest actions and explain why they might help. | Planned |
+| 4 · Coordinate | Let multiple agents reason about shared spaces, resolve competing requests and adapt routines under household rules. | Long-term vision |
+
+## Try the approval boundary
+
+After connecting an MCP client, enable change requests and ask it to dim the living room light to 35%. Leave the proposal pending and ask for the actual brightness. Reject the proposal and read the light again. Then repeat the experiment and approve it.
+
+The first two reads should show the original brightness. Only the approved change should produce a reading of 35%. This gives agent developers a reproducible way to catch a common error — reporting a requested action as complete before it happens.
 
 ## Source distribution
 
 [Download the complete MIT-licensed Swift source](CSIH.zip) and unzip it. Open the extracted CSIH folder in Terminal before running the commands below. The archive includes the Xcode project, build scripts, tests and synthetic layout.
 
-SHA-256 `ed00115b877225a050a3ae768a049694720b5172584540d03057a38180bc8322`
+SHA-256 `cc3610445ee76b43e794ef9e38f44ffae76fa43fd1ecbfdce94c368416ce2d0e`
 
 ## Quick start
 
@@ -43,7 +62,7 @@ args = ["--mcp-stdio"]
 | `csih_request_scene` | `{"scene_id":"movie"}` | Review all proposed changes locally |
 | `csih_request_status` | `{"request_id":"<returned UUID>"}` | Actual outcome for that request |
 
-Enable change requests separately for the last three tools. Only the local UI can approve. One proposal can wait at a time, for up to 120 seconds. After approval, compare the recorded outcome with a fresh device read. Repeat with rejection, timeout or a device that goes offline. Never infer execution from a pending response.
+Enable change requests separately to propose a device or scene change. Status queries cannot approve a request. Only the local UI can approve. One proposal can wait at a time, for up to 120 seconds. After approval, compare the recorded outcome with a fresh device read. Repeat with rejection, timeout or a device that goes offline. Never infer execution from a pending response.
 
 ## Tests
 
@@ -63,9 +82,5 @@ On Apple silicon with Swift 6.4, the command-line build and local signature chec
 The MCP bridge shares allowlisted simulation data with local clients in the same login session while enabled. Those clients may send data to a model. Enable access only for trusted sessions. The simulator stores its state in `~/Library/Application Support/CSIH-Demo/`. Keep personal layouts, state, credentials and local build products out of contributions.
 
 For a bug report, include the macOS and Swift versions, a minimal sequence of simulated actions, and the observed and expected states. Changes to tools should include both a successful case and a denied or expired request.
-
-## 中文快速体验
-
-在 macOS 上运行上面的构建命令，打开应用后选择「本地」。进入设置中的 MCP 面板，打开「允许查询模拟家庭」，先查询客厅主灯。再开启变更申请，让客户端申请把亮度调到 35%。先拒绝一次，再批准一次，每次都用请求编号查结果，并重新读取设备。两次读数的差异可以检验智能体是否把「已申请」误报为「已执行」。
 
 [MIT License](LICENSE)
